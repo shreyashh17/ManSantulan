@@ -1,13 +1,12 @@
 /* ==========================================================================
-   MANSANTULAN (मन संतुलन) — CALM MOTION & MICRO-INTERACTION ENGINE v2.0
-   Zero dependencies • GPU-accelerated • Respects prefers-reduced-motion
+   MANSANTULAN (मन संतुलन) — CALM MOTION & MICRO-INTERACTION ENGINE v2.1
+   Zero dependencies • GPU-accelerated • Always smooth & alive
    ========================================================================== */
 (function () {
   "use strict";
 
-  const prefersReduced =
-    window.matchMedia &&
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isUserReduced = () =>
+    document.documentElement.getAttribute("data-motion") === "reduced";
 
   function ready(fn) {
     if (document.readyState === "loading") {
@@ -19,7 +18,7 @@
 
   /* 1. Top Scroll Progress Hairline */
   function initScrollProgress() {
-    if (prefersReduced || document.querySelector(".ms-scroll-progress")) return;
+    if (isUserReduced() || document.querySelector(".ms-scroll-progress")) return;
     const bar = document.createElement("div");
     bar.className = "ms-scroll-progress";
     bar.setAttribute("aria-hidden", "true");
@@ -48,9 +47,51 @@
     update();
   }
 
-  /* 2. Staggered Scroll Reveals via IntersectionObserver */
+  /* 2. Soft Ambient Floating Orbs in Hero & Subpage Headers */
+  function initAmbientOrbs() {
+    if (isUserReduced()) return;
+    const hosts = document.querySelectorAll(".hero, .subpage-header");
+    hosts.forEach((host) => {
+      if (host.querySelector(".ms-orb-layer")) return;
+      const computed = window.getComputedStyle(host);
+      if (computed.position === "static") {
+        host.style.position = "relative";
+      }
+
+      const layer = document.createElement("div");
+      layer.className = "ms-orb-layer";
+      layer.setAttribute("aria-hidden", "true");
+
+      const orbs = [
+        { size: 18, top: "18%", left: "12%", color: "rgba(127, 182, 158, 0.42)", dx: "28px", dy: "-32px", dur: "9s", delay: "0s" },
+        { size: 28, top: "26%", left: "84%", color: "rgba(185, 167, 232, 0.36)", dx: "-24px", dy: "-28px", dur: "12s", delay: "1.2s" },
+        { size: 14, top: "68%", left: "16%", color: "rgba(142, 197, 232, 0.46)", dx: "20px", dy: "-26px", dur: "10.5s", delay: "0.6s" },
+        { size: 22, top: "64%", left: "78%", color: "rgba(127, 182, 158, 0.34)", dx: "-26px", dy: "-30px", dur: "11s", delay: "2s" },
+        { size: 12, top: "42%", left: "91%", color: "rgba(242, 163, 140, 0.38)", dx: "-18px", dy: "22px", dur: "8.5s", delay: "0.9s" },
+        { size: 16, top: "78%", left: "48%", color: "rgba(185, 167, 232, 0.34)", dx: "22px", dy: "-24px", dur: "13s", delay: "1.6s" },
+      ];
+
+      orbs.forEach((o) => {
+        const el = document.createElement("span");
+        el.className = "ms-orb";
+        el.style.width = `${o.size}px`;
+        el.style.height = `${o.size}px`;
+        el.style.top = o.top;
+        el.style.left = o.left;
+        el.style.background = o.color;
+        el.style.setProperty("--dx", o.dx);
+        el.style.setProperty("--dy", o.dy);
+        el.style.setProperty("--dur", o.dur);
+        el.style.setProperty("--delay", o.delay);
+        layer.appendChild(el);
+      });
+
+      host.insertBefore(layer, host.firstChild);
+    });
+  }
+
+  /* 3. Staggered Scroll Reveals via IntersectionObserver */
   function initScrollReveals() {
-    // Automatically add subtle reveal + stagger to common grids
     const gridSelectors = [
       ".steps-grid",
       ".insights-grid",
@@ -69,7 +110,7 @@
             !child.classList.contains("ms-reveal")
           ) {
             child.classList.add("ms-reveal");
-            child.style.setProperty("--ms-delay", `${Math.min(idx * 75, 450)}ms`);
+            child.style.setProperty("--ms-delay", `${Math.min(idx * 80, 480)}ms`);
           }
         });
       });
@@ -78,7 +119,7 @@
     const targets = document.querySelectorAll(".reveal-on-scroll, .ms-reveal");
     if (!targets.length) return;
 
-    if (prefersReduced || !("IntersectionObserver" in window)) {
+    if (isUserReduced() || !("IntersectionObserver" in window)) {
       targets.forEach((el) => el.classList.add("is-revealed"));
       return;
     }
@@ -92,17 +133,17 @@
           }
         });
       },
-      { threshold: 0.1, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
     );
 
     targets.forEach((el) => observer.observe(el));
 
-    // Safety fallback: ensure elements already in view above fold show immediately
+    // Reveal elements already visible in viewport
     window.requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
       targets.forEach((el) => {
         const rect = el.getBoundingClientRect();
-        if (rect.top < vh * 0.95 && rect.bottom > 0) {
+        if (rect.top < vh * 0.96 && rect.bottom > 0) {
           el.classList.add("is-revealed");
           observer.unobserve(el);
         }
@@ -110,9 +151,9 @@
     });
   }
 
-  /* 3. Subtle Cursor Spotlight Glow on Cards */
+  /* 4. Cursor Spotlight + Subtle 3D Tilt on Cards */
   function initCardSpotlights() {
-    if (prefersReduced || window.matchMedia("(pointer: coarse)").matches) return;
+    if (isUserReduced() || window.matchMedia("(pointer: coarse)").matches) return;
 
     const cardSelectors = [
       ".card",
@@ -131,19 +172,19 @@
         "pointermove",
         (e) => {
           const rect = card.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / rect.width) * 100;
-          const y = ((e.clientY - rect.top) / rect.height) * 100;
-          card.style.setProperty("--mx", `${x.toFixed(1)}%`);
-          card.style.setProperty("--my", `${y.toFixed(1)}%`);
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
         },
         { passive: true }
       );
     });
   }
 
-  /* 4. Tactile Click Ripple on Buttons & Pills */
+  /* 5. Tactile Click Ripple on Buttons & Pills */
   function initRipples() {
-    if (prefersReduced) return;
+    if (isUserReduced()) return;
 
     const rippleSelector =
       ".btn, .btn-hero-primary, .btn-hero-secondary, .nav-auth-btn, .pill-btn, .soundscape-btn";
@@ -171,16 +212,15 @@
     });
   }
 
-  /* 5. Smooth Stat Counter Animation (e.g. 5,000+, 12, 100%) */
+  /* 6. Animated Stat Counters (e.g. 5,000+, 12, 100%) */
   function initStatCounters() {
-    if (prefersReduced || !("IntersectionObserver" in window)) return;
+    if (isUserReduced() || !("IntersectionObserver" in window)) return;
 
     const stats = document.querySelectorAll(".hero-stat-num");
     if (!stats.length) return;
 
     function animateStat(el) {
       const raw = (el.textContent || "").trim();
-      // Skip compound values like "24/7"
       if (raw.includes("/")) return;
       const match = raw.match(/^([\d,]+)(.*)$/);
       if (!match) return;
@@ -189,13 +229,12 @@
       const suffix = match[2] || "";
       if (isNaN(target) || target <= 0) return;
 
-      const duration = 1100;
+      const duration = 1200;
       const start = performance.now();
 
       function frame(now) {
         const elapsed = now - start;
         const t = Math.min(elapsed / duration, 1);
-        // easeOutQuart
         const eased = 1 - Math.pow(1 - t, 4);
         const current = Math.round(target * eased);
         el.textContent = `${current.toLocaleString("en-US")}${suffix}`;
@@ -217,15 +256,15 @@
           }
         });
       },
-      { threshold: 0.4 }
+      { threshold: 0.3 }
     );
 
     stats.forEach((el) => observer.observe(el));
   }
 
-  /* 6. Gentle Scroll Parallax for Hero Floating Badges */
+  /* 7. Gentle Scroll Parallax for Hero Floating Badges */
   function initHeroParallax() {
-    if (prefersReduced) return;
+    if (isUserReduced()) return;
     const badges = document.querySelectorAll(".hero-floating-badge");
     if (!badges.length) return;
 
@@ -234,7 +273,7 @@
       const y = window.scrollY || 0;
       if (y < 900) {
         badges.forEach((badge, i) => {
-          const factor = i % 2 === 0 ? -0.06 : 0.05;
+          const factor = i % 2 === 0 ? -0.07 : 0.06;
           badge.style.transform = `translate3d(0, ${(y * factor).toFixed(1)}px, 0)`;
         });
       }
@@ -255,6 +294,7 @@
 
   ready(() => {
     initScrollProgress();
+    initAmbientOrbs();
     initScrollReveals();
     initCardSpotlights();
     initRipples();
