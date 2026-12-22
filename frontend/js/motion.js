@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MANSANTULAN (मन संतुलन) — CALM MOTION & MICRO-INTERACTION ENGINE v2.1
-   Zero dependencies • GPU-accelerated • Always smooth & alive
+   MANSANTULAN (मन संतुलन) — SILKY CALM MOTION ENGINE v2.2
+   Lerp-smoothed scroll progress, parallax & spotlights • 60/120fps native
    ========================================================================== */
 (function () {
   "use strict";
@@ -16,45 +16,79 @@
     }
   }
 
-  /* 1. Top Scroll Progress Hairline */
-  function initScrollProgress() {
-    if (isUserReduced() || document.querySelector(".ms-scroll-progress")) return;
-    const bar = document.createElement("div");
-    bar.className = "ms-scroll-progress";
-    bar.setAttribute("aria-hidden", "true");
-    document.body.appendChild(bar);
+  /* Shared single requestAnimationFrame loop for buttery lerp motion */
+  function initSmoothScrollEffects() {
+    if (isUserReduced()) return;
 
-    let ticking = false;
-    function update() {
-      const doc = document.documentElement;
-      const scrollTop = window.scrollY || doc.scrollTop;
-      const maxScroll = Math.max(doc.scrollHeight - doc.clientHeight, 1);
-      const progress = Math.min(Math.max(scrollTop / maxScroll, 0), 1);
-      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
-      ticking = false;
+    // 1. Scroll progress bar
+    let bar = document.querySelector(".ms-scroll-progress");
+    if (!bar) {
+      bar = document.createElement("div");
+      bar.className = "ms-scroll-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
     }
 
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(update);
-        }
-      },
-      { passive: true }
-    );
-    update();
+    // 2. Hero floating badges for gentle parallax
+    const badges = Array.from(document.querySelectorAll(".hero-floating-badge"));
+
+    let currentProgress = 0;
+    let targetProgress = 0;
+    let currentY = window.scrollY || 0;
+    let targetY = currentY;
+    let rafId = null;
+
+    function computeTargets() {
+      const doc = document.documentElement;
+      targetY = window.scrollY || doc.scrollTop;
+      const maxScroll = Math.max(doc.scrollHeight - doc.clientHeight, 1);
+      targetProgress = Math.min(Math.max(targetY / maxScroll, 0), 1);
+    }
+
+    function step() {
+      const lerp = 0.1;
+      currentProgress += (targetProgress - currentProgress) * lerp;
+      currentY += (targetY - currentY) * lerp;
+
+      bar.style.transform = `scale3d(${currentProgress.toFixed(4)}, 1, 1)`;
+
+      if (badges.length && currentY < 1000) {
+        badges.forEach((badge, i) => {
+          const factor = i % 2 === 0 ? -0.055 : 0.045;
+          badge.style.transform = `translate3d(0, ${(currentY * factor).toFixed(2)}px, 0)`;
+        });
+      }
+
+      const settled =
+        Math.abs(targetProgress - currentProgress) < 0.0005 &&
+        Math.abs(targetY - currentY) < 0.25;
+
+      if (!settled) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function onScroll() {
+      computeTargets();
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(step);
+      }
+    }
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    computeTargets();
+    step();
   }
 
-  /* 2. Soft Ambient Floating Orbs in Hero & Subpage Headers */
+  /* Soft zero-blur radial orbs in Hero & Subpage Headers */
   function initAmbientOrbs() {
     if (isUserReduced()) return;
-    const hosts = document.querySelectorAll(".hero, .subpage-header");
-    hosts.forEach((host) => {
+    document.querySelectorAll(".hero, .subpage-header").forEach((host) => {
       if (host.querySelector(".ms-orb-layer")) return;
-      const computed = window.getComputedStyle(host);
-      if (computed.position === "static") {
+      if (window.getComputedStyle(host).position === "static") {
         host.style.position = "relative";
       }
 
@@ -63,12 +97,12 @@
       layer.setAttribute("aria-hidden", "true");
 
       const orbs = [
-        { size: 18, top: "18%", left: "12%", color: "rgba(127, 182, 158, 0.42)", dx: "28px", dy: "-32px", dur: "9s", delay: "0s" },
-        { size: 28, top: "26%", left: "84%", color: "rgba(185, 167, 232, 0.36)", dx: "-24px", dy: "-28px", dur: "12s", delay: "1.2s" },
-        { size: 14, top: "68%", left: "16%", color: "rgba(142, 197, 232, 0.46)", dx: "20px", dy: "-26px", dur: "10.5s", delay: "0.6s" },
-        { size: 22, top: "64%", left: "78%", color: "rgba(127, 182, 158, 0.34)", dx: "-26px", dy: "-30px", dur: "11s", delay: "2s" },
-        { size: 12, top: "42%", left: "91%", color: "rgba(242, 163, 140, 0.38)", dx: "-18px", dy: "22px", dur: "8.5s", delay: "0.9s" },
-        { size: 16, top: "78%", left: "48%", color: "rgba(185, 167, 232, 0.34)", dx: "22px", dy: "-24px", dur: "13s", delay: "1.6s" },
+        { size: 90, top: "14%", left: "10%", rgb: "127, 182, 158", a: 0.28, dx: "26px", dy: "-22px", dur: "14s", delay: "0s" },
+        { size: 120, top: "20%", left: "80%", rgb: "185, 167, 232", a: 0.24, dx: "-22px", dy: "-20px", dur: "17s", delay: "1.4s" },
+        { size: 70, top: "64%", left: "14%", rgb: "142, 197, 232", a: 0.3, dx: "18px", dy: "-20px", dur: "15s", delay: "0.8s" },
+        { size: 100, top: "58%", left: "74%", rgb: "127, 182, 158", a: 0.22, dx: "-20px", dy: "-24px", dur: "16s", delay: "2.2s" },
+        { size: 64, top: "40%", left: "88%", rgb: "242, 163, 140", a: 0.24, dx: "-16px", dy: "18px", dur: "13s", delay: "1.1s" },
+        { size: 80, top: "74%", left: "46%", rgb: "185, 167, 232", a: 0.22, dx: "20px", dy: "-18px", dur: "18s", delay: "1.8s" },
       ];
 
       orbs.forEach((o) => {
@@ -78,7 +112,7 @@
         el.style.height = `${o.size}px`;
         el.style.top = o.top;
         el.style.left = o.left;
-        el.style.background = o.color;
+        el.style.background = `radial-gradient(circle, rgba(${o.rgb}, ${o.a}) 0%, rgba(${o.rgb}, 0) 70%)`;
         el.style.setProperty("--dx", o.dx);
         el.style.setProperty("--dy", o.dy);
         el.style.setProperty("--dur", o.dur);
@@ -90,7 +124,7 @@
     });
   }
 
-  /* 3. Staggered Scroll Reveals via IntersectionObserver */
+  /* Staggered Scroll Reveals */
   function initScrollReveals() {
     const gridSelectors = [
       ".steps-grid",
@@ -110,7 +144,7 @@
             !child.classList.contains("ms-reveal")
           ) {
             child.classList.add("ms-reveal");
-            child.style.setProperty("--ms-delay", `${Math.min(idx * 80, 480)}ms`);
+            child.style.setProperty("--ms-delay", `${Math.min(idx * 70, 420)}ms`);
           }
         });
       });
@@ -133,12 +167,11 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
     );
 
     targets.forEach((el) => observer.observe(el));
 
-    // Reveal elements already visible in viewport
     window.requestAnimationFrame(() => {
       const vh = window.innerHeight || document.documentElement.clientHeight;
       targets.forEach((el) => {
@@ -151,7 +184,7 @@
     });
   }
 
-  /* 4. Cursor Spotlight + Subtle 3D Tilt on Cards */
+  /* Lerp-smoothed Cursor Spotlight on Cards */
   function initCardSpotlights() {
     if (isUserReduced() || window.matchMedia("(pointer: coarse)").matches) return;
 
@@ -168,21 +201,34 @@
 
     document.querySelectorAll(cardSelectors).forEach((card) => {
       card.classList.add("ms-spotlight");
+      let cx = 50, cy = 50, tx = 50, ty = 50, raf = null;
+
+      function tick() {
+        cx += (tx - cx) * 0.14;
+        cy += (ty - cy) * 0.14;
+        card.style.setProperty("--mx", `${cx.toFixed(2)}%`);
+        card.style.setProperty("--my", `${cy.toFixed(2)}%`);
+        if (Math.abs(tx - cx) > 0.08 || Math.abs(ty - cy) > 0.08) {
+          raf = window.requestAnimationFrame(tick);
+        } else {
+          raf = null;
+        }
+      }
+
       card.addEventListener(
         "pointermove",
         (e) => {
           const rect = card.getBoundingClientRect();
-          const px = (e.clientX - rect.left) / rect.width;
-          const py = (e.clientY - rect.top) / rect.height;
-          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          tx = ((e.clientX - rect.left) / rect.width) * 100;
+          ty = ((e.clientY - rect.top) / rect.height) * 100;
+          if (!raf) raf = window.requestAnimationFrame(tick);
         },
         { passive: true }
       );
     });
   }
 
-  /* 5. Tactile Click Ripple on Buttons & Pills */
+  /* Soft Click Ripple */
   function initRipples() {
     if (isUserReduced()) return;
 
@@ -212,7 +258,7 @@
     });
   }
 
-  /* 6. Animated Stat Counters (e.g. 5,000+, 12, 100%) */
+  /* Smooth Stat Counters */
   function initStatCounters() {
     if (isUserReduced() || !("IntersectionObserver" in window)) return;
 
@@ -229,13 +275,13 @@
       const suffix = match[2] || "";
       if (isNaN(target) || target <= 0) return;
 
-      const duration = 1200;
+      const duration = 1400;
       const start = performance.now();
 
       function frame(now) {
-        const elapsed = now - start;
-        const t = Math.min(elapsed / duration, 1);
-        const eased = 1 - Math.pow(1 - t, 4);
+        const t = Math.min((now - start) / duration, 1);
+        // easeOutQuint for extra soft finish
+        const eased = 1 - Math.pow(1 - t, 5);
         const current = Math.round(target * eased);
         el.textContent = `${current.toLocaleString("en-US")}${suffix}`;
         if (t < 1) {
@@ -262,43 +308,12 @@
     stats.forEach((el) => observer.observe(el));
   }
 
-  /* 7. Gentle Scroll Parallax for Hero Floating Badges */
-  function initHeroParallax() {
-    if (isUserReduced()) return;
-    const badges = document.querySelectorAll(".hero-floating-badge");
-    if (!badges.length) return;
-
-    let ticking = false;
-    function update() {
-      const y = window.scrollY || 0;
-      if (y < 900) {
-        badges.forEach((badge, i) => {
-          const factor = i % 2 === 0 ? -0.07 : 0.06;
-          badge.style.transform = `translate3d(0, ${(y * factor).toFixed(1)}px, 0)`;
-        });
-      }
-      ticking = false;
-    }
-
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (!ticking) {
-          ticking = true;
-          window.requestAnimationFrame(update);
-        }
-      },
-      { passive: true }
-    );
-  }
-
   ready(() => {
-    initScrollProgress();
+    initSmoothScrollEffects();
     initAmbientOrbs();
     initScrollReveals();
     initCardSpotlights();
     initRipples();
     initStatCounters();
-    initHeroParallax();
   });
 })();

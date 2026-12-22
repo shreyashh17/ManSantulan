@@ -1,17 +1,21 @@
 /* ==========================================================================
-   MANSANTULAN (मन संतुलन) — PROFESSIONAL CALM MOTION SYSTEM v2.1
-   Design language: Organic, restorative, GPU-accelerated, unmistakably alive.
+   MANSANTULAN (मन संतुलन) — SILKY CALM MOTION SYSTEM v2.2
+   Pure GPU-composited transforms & opacity • Zero-jank 60/120fps feel
    ========================================================================== */
 
 :root {
+  --ease-silk: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-soft: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   --ease-breath: cubic-bezier(0.45, 0.05, 0.55, 0.95);
-  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 /* --------------------------------------------------------------------------
-   1. KEYFRAMES
+   1. PURE GPU KEYFRAMES (transform + opacity only)
    -------------------------------------------------------------------------- */
 @keyframes fadeIn {
   from { opacity: 0; }
@@ -21,111 +25,97 @@
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes slideUp {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes slideDown {
   from {
     opacity: 0;
-    transform: translateY(-16px);
+    transform: translate3d(0, -10px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes scaleIn {
   from {
     opacity: 0;
-    transform: scale(0.94);
+    transform: scale3d(0.96, 0.96, 1);
   }
   to {
     opacity: 1;
-    transform: scale(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 @keyframes floatSoft {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -7px, 0); }
 }
 
 @keyframes auroraFloat {
-  0% {
-    transform: translate(-50%, 0px) scale(1) rotate(0deg);
+  0%, 100% {
+    transform: translate3d(-50%, 0, 0) scale3d(1, 1, 1);
   }
-  33% {
-    transform: translate(-44%, -22px) scale(1.1) rotate(4deg);
-  }
-  66% {
-    transform: translate(-56%, 14px) scale(0.95) rotate(-4deg);
-  }
-  100% {
-    transform: translate(-50%, 0px) scale(1) rotate(0deg);
+  50% {
+    transform: translate3d(-47%, -18px, 0) scale3d(1.06, 1.04, 1);
   }
 }
 
 @keyframes orbDrift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.35;
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
+    opacity: 0.34;
   }
   50% {
-    transform: translate3d(var(--dx, 26px), var(--dy, -36px), 0) scale(1.18);
-    opacity: 0.68;
-  }
-  100% {
-    transform: translate3d(0, 0, 0) scale(1);
-    opacity: 0.35;
+    transform: translate3d(var(--dx, 22px), var(--dy, -28px), 0) scale3d(1.12, 1.12, 1);
+    opacity: 0.6;
   }
 }
 
 @keyframes gradientTextFlow {
-  0% { background-position: 0% 50%; }
+  0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
 }
 
-@keyframes ctaBreathGlow {
+@keyframes ctaHaloPulse {
   0%, 100% {
-    box-shadow:
-      0 10px 28px rgba(90, 154, 126, 0.38),
-      0 0 0 0 rgba(127, 182, 158, 0.42);
+    transform: scale3d(1, 1, 1);
+    opacity: 0.45;
   }
   50% {
-    box-shadow:
-      0 14px 36px rgba(90, 154, 126, 0.52),
-      0 0 0 14px rgba(127, 182, 158, 0);
+    transform: scale3d(1.09, 1.24, 1);
+    opacity: 0;
   }
 }
 
-@keyframes pulseGlow {
-  0% { box-shadow: 0 0 0 0 rgba(127, 182, 158, 0.55); }
-  70% { box-shadow: 0 0 0 11px rgba(127, 182, 158, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(127, 182, 158, 0); }
-}
-
-@keyframes pulseCoral {
-  0% { box-shadow: 0 0 0 0 rgba(242, 163, 140, 0.55); }
-  70% { box-shadow: 0 0 0 10px rgba(242, 163, 140, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(242, 163, 140, 0); }
+@keyframes pulseGlowSoft {
+  0%, 100% {
+    transform: scale3d(1, 1, 1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale3d(1.04, 1.04, 1);
+    opacity: 0.82;
+  }
 }
 
 @keyframes skeletonShimmer {
@@ -135,35 +125,35 @@
 
 @keyframes msRippleExpand {
   from {
-    transform: scale(0);
-    opacity: 0.42;
+    transform: scale3d(0, 0, 1);
+    opacity: 0.32;
   }
   to {
-    transform: scale(3.4);
+    transform: scale3d(3.2, 3.2, 1);
     opacity: 0;
   }
 }
 
 /* --------------------------------------------------------------------------
-   2. SCROLL PROGRESS HAIRLINE (Injected by motion.js)
+   2. LERP-SMOOTHED SCROLL PROGRESS HAIRLINE
    -------------------------------------------------------------------------- */
 .ms-scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
   width: 100%;
-  height: 3.5px;
+  height: 3px;
   z-index: 12000;
   pointer-events: none;
-  background: linear-gradient(90deg, #7FB69E 0%, #8EC5E8 50%, #B9A7E8 100%);
+  background: linear-gradient(90deg, #7FB69E 0%, #8EC5E8 52%, #B9A7E8 100%);
   transform-origin: 0% 50%;
-  transform: scaleX(0);
+  transform: scale3d(0, 1, 1);
   will-change: transform;
-  box-shadow: 0 1px 10px rgba(127, 182, 158, 0.5);
+  opacity: 0.92;
 }
 
 /* --------------------------------------------------------------------------
-   3. AMBIENT FLOATING ORBS (Injected by motion.js into .hero)
+   3. ZERO-BLUR RADIAL ORBS (Silky GPU Compositing)
    -------------------------------------------------------------------------- */
 .ms-orb-layer {
   position: absolute;
@@ -171,14 +161,16 @@
   overflow: hidden;
   pointer-events: none;
   z-index: 0;
+  contain: layout style paint;
 }
 
 .ms-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(2px);
+  /* Soft edge via radial-gradient — no expensive per-frame blur filter */
   will-change: transform, opacity;
-  animation: orbDrift var(--dur, 10s) var(--ease-breath) var(--delay, 0s) infinite;
+  backface-visibility: hidden;
+  animation: orbDrift var(--dur, 14s) var(--ease-breath) var(--delay, 0s) infinite;
 }
 
 /* --------------------------------------------------------------------------
@@ -187,109 +179,126 @@
 main,
 .auth-page,
 .app-content {
-  animation: pageEnter 0.6s var(--ease-calm) both;
+  animation: pageEnter 0.85s var(--ease-silk) both;
 }
 
 .navbar,
 .app-topbar {
-  animation: slideDown 0.5s var(--ease-calm) both;
+  animation: slideDown 0.65s var(--ease-silk) both;
+  backface-visibility: hidden;
 }
 
 .hero-pill {
   animation:
-    slideDown 0.65s var(--ease-calm) 0.06s both,
-    floatSoft 5s var(--ease-breath) 0.75s infinite;
+    slideDown 0.8s var(--ease-silk) 0.05s both,
+    floatSoft 7s var(--ease-breath) 0.9s infinite;
+  will-change: transform;
 }
 
 .hero-title {
-  animation: slideUp 0.8s var(--ease-calm) 0.14s both;
+  animation: slideUp 0.95s var(--ease-silk) 0.12s both;
 }
 
-/* Animated flowing gradient headline */
 .hero-title-highlight {
   background: linear-gradient(120deg, #2F7D63 0%, #4A9BB8 35%, #7B68C4 68%, #2F7D63 100%);
-  background-size: 240% 240%;
+  background-size: 220% 220%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradientTextFlow 8s ease-in-out infinite;
+  animation: gradientTextFlow 12s var(--ease-breath) infinite;
 }
 
 [data-theme="dark"] .hero-title-highlight {
   background: linear-gradient(120deg, #9FD2BC 0%, #8EC5E8 40%, #C7B8F5 72%, #9FD2BC 100%);
-  background-size: 240% 240%;
+  background-size: 220% 220%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: gradientTextFlow 8s ease-in-out infinite;
+  animation: gradientTextFlow 12s var(--ease-breath) infinite;
 }
 
 .hero-subtitle {
-  animation: slideUp 0.8s var(--ease-calm) 0.24s both;
+  animation: slideUp 0.95s var(--ease-silk) 0.22s both;
 }
 
 .hero-cta-group {
-  animation: slideUp 0.8s var(--ease-calm) 0.34s both;
+  animation: slideUp 1s var(--ease-silk) 0.32s both;
 }
 
-/* Live breathing pulse halo on primary Hero CTA */
+/* Silky GPU-composited breathing halo behind primary CTA */
 .btn-hero-primary {
-  animation: ctaBreathGlow 3.2s var(--ease-breath) infinite;
+  position: relative;
+  isolation: isolate;
+}
+
+.btn-hero-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(135deg, rgba(127, 182, 158, 0.48), rgba(142, 197, 232, 0.35));
+  z-index: -1;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ctaHaloPulse 4s var(--ease-breath) infinite;
 }
 
 .hero-stats-banner {
-  animation: slideUp 0.85s var(--ease-calm) 0.44s both;
+  animation: slideUp 1.05s var(--ease-silk) 0.42s both;
 }
 
-/* Ambient flowing aurora behind hero */
+/* Gentle, GPU-friendly aurora */
 .hero-bg-accent {
-  animation: auroraFloat 14s var(--ease-breath) infinite;
+  animation: auroraFloat 22s var(--ease-breath) infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .auth-blob {
-  animation: auroraFloat 14s var(--ease-breath) infinite;
+  animation: auroraFloat 20s var(--ease-breath) infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .auth-blob-2 {
-  animation-duration: 18s;
+  animation-duration: 26s;
   animation-direction: reverse;
 }
 
 /* --------------------------------------------------------------------------
-   5. SCROLL-TRIGGERED REVEALS (With Stagger Support)
+   5. SILKY SCROLL-TRIGGERED REVEALS
    -------------------------------------------------------------------------- */
 .reveal-on-scroll,
 .ms-reveal {
   opacity: 0;
-  transform: translateY(28px);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 0.72s var(--ease-calm),
-    transform 0.72s var(--ease-calm);
+    opacity 0.9s var(--ease-silk),
+    transform 0.9s var(--ease-silk);
   transition-delay: var(--ms-delay, 0ms);
   will-change: opacity, transform;
+  backface-visibility: hidden;
 }
 
 .ms-reveal-scale {
-  transform: translateY(18px) scale(0.95);
+  transform: translate3d(0, 14px, 0) scale3d(0.97, 0.97, 1);
 }
 
 .reveal-on-scroll.is-revealed,
 .ms-reveal.is-revealed {
   opacity: 1;
-  transform: translate(0, 0) scale(1);
+  transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
 }
 
-.delay-1 { --ms-delay: 80ms; transition-delay: 80ms; }
-.delay-2 { --ms-delay: 160ms; transition-delay: 160ms; }
-.delay-3 { --ms-delay: 240ms; transition-delay: 240ms; }
-.delay-4 { --ms-delay: 320ms; transition-delay: 320ms; }
-.delay-5 { --ms-delay: 400ms; transition-delay: 400ms; }
-.delay-6 { --ms-delay: 480ms; transition-delay: 480ms; }
+.delay-1 { --ms-delay: 70ms; transition-delay: 70ms; }
+.delay-2 { --ms-delay: 140ms; transition-delay: 140ms; }
+.delay-3 { --ms-delay: 210ms; transition-delay: 210ms; }
+.delay-4 { --ms-delay: 280ms; transition-delay: 280ms; }
+.delay-5 { --ms-delay: 350ms; transition-delay: 350ms; }
+.delay-6 { --ms-delay: 420ms; transition-delay: 420ms; }
 
 /* --------------------------------------------------------------------------
-   6. INTERACTIVE CARD SPOTLIGHT, 3D TILT & TACTILE HOVER LIFT
+   6. BUTTERY CARD SPOTLIGHT & HOVER LIFT
    -------------------------------------------------------------------------- */
 .card-hover-lift,
 .hero-stat-card,
@@ -303,9 +312,10 @@ main,
   position: relative;
   overflow: hidden;
   transition:
-    transform 0.34s var(--ease-calm),
-    box-shadow 0.34s var(--ease-calm),
-    border-color 0.28s var(--ease-calm);
+    transform 0.55s var(--ease-silk),
+    box-shadow 0.55s var(--ease-silk),
+    border-color 0.4s var(--ease-calm);
+  backface-visibility: hidden;
 }
 
 .ms-spotlight::after {
@@ -316,12 +326,12 @@ main,
   opacity: 0;
   border-radius: inherit;
   background: radial-gradient(
-    360px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(127, 182, 158, 0.2),
-    rgba(142, 197, 232, 0.1) 42%,
-    transparent 72%
+    340px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(127, 182, 158, 0.16),
+    rgba(142, 197, 232, 0.08) 45%,
+    transparent 74%
   );
-  transition: opacity 0.32s var(--ease-calm);
+  transition: opacity 0.45s var(--ease-silk);
   z-index: 0;
 }
 
@@ -341,13 +351,13 @@ main,
 .wellness-card:hover,
 .resource-card:hover,
 .helpline-card:hover {
-  transform: translateY(-6px) scale(1.01);
-  box-shadow: 0 18px 40px -12px rgba(31, 42, 55, 0.16), 0 4px 14px rgba(127, 182, 158, 0.18);
-  border-color: rgba(127, 182, 158, 0.75);
+  transform: translate3d(0, -4px, 0);
+  box-shadow: 0 18px 40px -14px rgba(31, 42, 55, 0.14), 0 4px 12px rgba(127, 182, 158, 0.12);
+  border-color: rgba(127, 182, 158, 0.65);
 }
 
 /* --------------------------------------------------------------------------
-   7. BUTTON SHIMMER SHEEN & CLICK RIPPLE
+   7. CUSHIONED BUTTON SHEEN & RIPPLE
    -------------------------------------------------------------------------- */
 .btn,
 .btn-hero-primary,
@@ -358,17 +368,19 @@ main,
   position: relative;
   overflow: hidden;
   transition:
-    transform 0.22s var(--ease-spring),
-    box-shadow 0.26s var(--ease-calm),
-    background-color 0.22s ease,
-    border-color 0.22s ease,
-    color 0.22s ease;
+    transform 0.4s var(--ease-silk),
+    box-shadow 0.42s var(--ease-silk),
+    background-color 0.3s var(--ease-soft),
+    border-color 0.3s var(--ease-soft),
+    color 0.3s var(--ease-soft);
+  backface-visibility: hidden;
 }
 
 .btn:hover,
+.btn-hero-primary:hover,
 .btn-hero-secondary:hover,
 .nav-auth-btn:hover {
-  transform: translateY(-2px);
+  transform: translate3d(0, -2px, 0);
 }
 
 .btn:active,
@@ -377,27 +389,28 @@ main,
 .nav-auth-btn:active,
 .pill-btn:active,
 .soundscape-btn:active {
-  transform: scale(0.96);
+  transform: scale3d(0.975, 0.975, 1);
+  transition-duration: 0.12s;
 }
 
-/* Diagonal luminous sheen on primary CTAs */
+/* Smooth sweeping light sheen on primary CTAs */
 .btn-primary::before,
 .btn-hero-primary::before,
 .nav-register-btn::before {
   content: "";
   position: absolute;
   top: 0;
-  left: -120%;
-  width: 60%;
+  left: -130%;
+  width: 65%;
   height: 100%;
   background: linear-gradient(
-    115deg,
+    112deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.4) 50%,
+    rgba(255, 255, 255, 0.34) 50%,
     transparent 100%
   );
   transform: skewX(-18deg);
-  transition: left 0.65s var(--ease-calm);
+  transition: left 0.85s var(--ease-silk);
   pointer-events: none;
 }
 
@@ -410,21 +423,22 @@ main,
 .ms-ripple {
   position: absolute;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
+  background: rgba(255, 255, 255, 0.52);
   pointer-events: none;
-  transform: scale(0);
-  animation: msRippleExpand 0.6s var(--ease-calm) forwards;
+  transform: scale3d(0, 0, 1);
+  animation: msRippleExpand 0.72s var(--ease-silk) forwards;
   z-index: 2;
+  will-change: transform, opacity;
 }
 
 .btn-secondary .ms-ripple,
 .btn-hero-secondary .ms-ripple,
 .nav-signin-btn .ms-ripple {
-  background: rgba(127, 182, 158, 0.32);
+  background: rgba(127, 182, 158, 0.26);
 }
 
 /* --------------------------------------------------------------------------
-   8. NAV, BADGES, LOGO & SUBPAGE MICRO-ANIMATIONS
+   8. NAV, LOGO, BADGES & SUBPAGE MICRO-TRANSITIONS
    -------------------------------------------------------------------------- */
 .nav-link::after {
   content: "";
@@ -435,90 +449,91 @@ main,
   height: 2px;
   border-radius: 2px;
   background: linear-gradient(90deg, var(--sage), var(--calm-blue));
-  transform: scaleX(0);
+  transform: scale3d(0, 1, 1);
   transform-origin: center;
-  transition: transform 0.28s var(--ease-calm);
+  transition: transform 0.38s var(--ease-silk);
 }
 
 .nav-link:hover::after,
 .nav-link.active::after {
-  transform: scaleX(1);
+  transform: scale3d(1, 1, 1);
 }
 
 .nav-brand-img,
 .brand-icon-img,
 .public-logo-img {
-  transition: transform 0.32s var(--ease-spring), box-shadow 0.28s var(--ease-calm);
+  transition: transform 0.45s var(--ease-silk), box-shadow 0.45s var(--ease-silk);
 }
 
 .nav-brand:hover .nav-brand-img,
 .sidebar-brand-title:hover .brand-icon-img,
 .sidebar-brand-title:hover .public-logo-img {
-  transform: scale(1.1) rotate(-3deg);
-  box-shadow: 0 6px 18px rgba(127, 182, 158, 0.38);
+  transform: scale3d(1.06, 1.06, 1);
+  box-shadow: 0 6px 18px rgba(127, 182, 158, 0.32);
 }
 
 .nav-badge-live,
-.badge-live-pulse {
-  animation: pulseGlow 2.4s ease-in-out infinite;
-}
-
+.badge-live-pulse,
 .badge-coral {
-  animation: pulseCoral 2.6s ease-in-out infinite;
+  animation: pulseGlowSoft 3s var(--ease-breath) infinite;
 }
 
 .wizard-step {
-  animation: slideUp 0.44s var(--ease-calm) both;
+  animation: slideUp 0.55s var(--ease-silk) both;
 }
 
 .wizard-progress-fill {
-  transition: width 0.55s var(--ease-calm);
+  transition: width 0.7s var(--ease-silk);
 }
 
 .result-card {
-  animation: scaleIn 0.55s var(--ease-calm) both;
+  animation: scaleIn 0.7s var(--ease-silk) both;
 }
 
 .soundscape-btn.playing {
-  animation: pulseGlow 2.4s var(--ease-breath) infinite;
+  animation: pulseGlowSoft 3.2s var(--ease-breath) infinite;
 }
 
 .action-icon-btn,
 .icon-btn {
-  transition: transform 0.25s var(--ease-spring), border-color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+  transition:
+    transform 0.38s var(--ease-silk),
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    box-shadow 0.35s var(--ease-silk);
 }
 
 .action-icon-btn:hover,
 .icon-btn:hover {
-  transform: translateY(-2px) scale(1.06);
+  transform: translate3d(0, -2px, 0) scale3d(1.04, 1.04, 1);
 }
 
 .sidebar-link {
-  transition: transform 0.22s var(--ease-calm), background-color 0.2s ease, color 0.2s ease;
+  transition: transform 0.35s var(--ease-silk), background-color 0.25s ease, color 0.25s ease;
 }
 
 .sidebar-link:hover {
-  transform: translateX(4px);
+  transform: translate3d(4px, 0, 0);
 }
 
 .floating-aura {
-  animation: floatSoft 6s var(--ease-breath) infinite;
+  animation: floatSoft 7.5s var(--ease-breath) infinite;
 }
 
 .skeleton-box {
   background: linear-gradient(90deg, var(--bg-card-hover) 25%, var(--border-subtle) 50%, var(--bg-card-hover) 75%);
   background-size: 200% 100%;
-  animation: skeletonShimmer 1.8s infinite ease-in-out;
+  animation: skeletonShimmer 2s infinite ease-in-out;
   border-radius: var(--radius-md);
 }
 
 .faq-question i,
 .faq-trigger i {
-  transition: transform 0.3s var(--ease-calm);
+  transition: transform 0.4s var(--ease-silk);
 }
 
 .modal-overlay.open .modal-card {
-  animation: scaleIn 0.32s var(--ease-spring) both;
+  animation: scaleIn 0.42s var(--ease-silk) both;
 }
 
 /* Explicit user-controlled reduced motion mode */
