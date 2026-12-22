@@ -368,6 +368,27 @@ button {
   border-radius: var(--radius-md) !important;
   font-size: 1.2rem !important;
   flex-shrink: 0 !important;
+  overflow: hidden !important;
+}
+
+/* Official ManSantulan Brand Logo Styles */
+.nav-brand-img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  border-radius: 10px;
+  padding: 2px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav-brand:hover .nav-brand-img {
+  transform: scale(1.06);
+  box-shadow: 0 4px 12px rgba(127, 182, 158, 0.28);
 }
 
 @media (max-width: 767px) {
@@ -376,6 +397,60 @@ button {
     height: 32px !important;
     font-size: 0.95rem !important;
   }
+  .nav-brand-img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+}
+
+.brand-logo-full {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 14px;
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+}
+
+[data-theme="light"] .brand-logo-full {
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.footer-logo-img {
+  max-height: 54px;
+  width: auto;
+  max-width: 210px;
+  object-fit: contain;
+  display: block;
+}
+
+.auth-logo-img {
+  max-height: 58px;
+  width: auto;
+  max-width: 240px;
+  object-fit: contain;
+  display: block;
+  margin: 0 auto;
+}
+
+.hero-brand-logo {
+  max-height: 68px;
+  width: auto;
+  max-width: 280px;
+  object-fit: contain;
+  display: inline-block;
+}
+
+.error-logo-img {
+  max-height: 76px;
+  width: auto;
+  max-width: 280px;
+  object-fit: contain;
+  display: inline-block;
+  margin-bottom: 12px;
 }
 
 .nav-links {

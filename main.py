@@ -38,6 +38,8 @@ app.include_router(auth_router, prefix="/api/v1")
 app.include_router(predict_router, prefix="/api/v1")
 
 # Mount Static Frontend Assets
+if os.path.exists("assets"):
+    app.mount("/assets", StaticFiles(directory="assets"), name="assets")
 if os.path.exists("frontend"):
     app.mount("/frontend", StaticFiles(directory="frontend"), name="frontend")
 
@@ -276,3 +278,23 @@ def serve_auth():
 @app.get('/i18n.js')
 def serve_i18n():
     return FileResponse('i18n.js', media_type='application/javascript')
+
+@app.get('/logo.png')
+def serve_logo():
+    return FileResponse('assets/logo.png', media_type='image/png')
+
+@app.get('/logo-icon.png')
+def serve_logo_icon():
+    return FileResponse('assets/logo-icon.png', media_type='image/png')
+
+@app.get('/favicon.ico')
+def serve_favicon():
+    return FileResponse('favicon.ico', media_type='image/x-icon')
+
+@app.get('/favicon.png')
+def serve_favicon_png():
+    return FileResponse('assets/favicon.png', media_type='image/png')
+
+@app.get('/apple-touch-icon.png')
+def serve_apple_touch_icon():
+    return FileResponse('assets/apple-touch-icon.png', media_type='image/png')
